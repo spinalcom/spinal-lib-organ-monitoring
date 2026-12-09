@@ -22,151 +22,103 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (this && this.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
-    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.configFile = exports.ConfigFile = void 0;
-var spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-var path_1 = require("path");
-var ConfigFileModel_1 = require("../models/ConfigFileModel");
-var ConfigFile = /** @class */ (function () {
-    function ConfigFile() {
-    }
-    ConfigFile.getInstance = function () {
+const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
+const path_1 = require("path");
+const ConfigFileModel_1 = require("../models/ConfigFileModel");
+class ConfigFile {
+    constructor() { }
+    static getInstance() {
         if (!this.instance)
             this.instance = new ConfigFile();
         return this.instance;
-    };
-    ConfigFile.prototype.init = function (connect, fileName, type, serverName, port) {
-        return __awaiter(this, void 0, void 0, function () {
-            var _this = this;
-            return __generator(this, function (_a) {
-                if (!fileName) {
-                    console.log("Monitoring file name was not provided, therefore this program will not be monitored");
-                    return [2 /*return*/];
-                }
-                return [2 /*return*/, this._loadOrMakeConfigFile(connect, fileName, type, serverName, port).then(function (file) {
-                        _this.file = file;
-                        _this.file.genericOrganData.bootTimestamp.set(Date.now());
-                        _this.setHubData(connect, _this.file);
-                        _this._listenHubDataGetter();
-                        _this._sendConfigData();
-                        _this._scheduleReInit();
-                        return file;
-                    })];
-            });
+    }
+    async init(connect, fileName, type, serverName, port) {
+        if (!fileName) {
+            console.log("Monitoring file name was not provided, therefore this program will not be monitored");
+            return;
+        }
+        return this._loadOrMakeConfigFile(connect, fileName, type, serverName, port).then((file) => {
+            this.file = file;
+            this.file.genericOrganData.bootTimestamp.set(Date.now());
+            this.setHubData(connect, this.file);
+            this._listenHubDataGetter();
+            this._sendConfigData();
+            this._scheduleReInit();
+            return file;
         });
-    };
-    ConfigFile.prototype._loadOrMakeConfigFile = function (connect, fileName, type, serverName, port) {
-        var _this = this;
-        return new Promise(function (resolve, reject) {
-            spinal_core_connectorjs_1.spinalCore.load(connect, (0, path_1.resolve)("/etc/Organs/Monitoring/".concat(fileName)), function (file) { return resolve(file); }, function () {
-                return connect.load_or_make_dir("/etc/Organs/Monitoring", function (directory) {
-                    resolve(_this._createFile(directory, fileName, type, serverName, port));
-                });
-            });
+    }
+    _loadOrMakeConfigFile(connect, fileName, type, serverName, port) {
+        return new Promise((resolve, reject) => {
+            spinal_core_connectorjs_1.spinalCore.load(connect, (0, path_1.resolve)(`/etc/Organs/Monitoring/${fileName}`), (file) => resolve(file), () => connect.load_or_make_dir("/etc/Organs/Monitoring", (directory) => {
+                resolve(this._createFile(directory, fileName, type, serverName, port));
+            }));
         });
-    };
-    ConfigFile.prototype._createFile = function (directory, fileName, type, serverName, port) {
-        var file = new ConfigFileModel_1.ConfigFileModel(fileName, type, serverName, port);
+    }
+    _createFile(directory, fileName, type, serverName, port) {
+        const file = new ConfigFileModel_1.ConfigFileModel(fileName, type, serverName, port);
         directory.force_add_file(fileName, file, { model_type: "ConfigFile" });
         return file;
-    };
-    ConfigFile.prototype._scheduleReInit = function () {
-        var _this = this;
-        setInterval(function () {
-            _this._reInitializeFileConfig();
-            _this._sendConfigData();
+    }
+    _scheduleReInit() {
+        setInterval(() => {
+            this._reInitializeFileConfig();
+            this._sendConfigData();
         }, 60000);
-    };
-    ConfigFile.prototype._reInitializeFileConfig = function () {
+    }
+    _reInitializeFileConfig() {
         this.file.updateRamUsage();
         this.file.genericOrganData.lastHealthTime.set(Date.now());
-    };
-    ConfigFile.prototype.getConfig = function () {
+    }
+    getConfig() {
         return this.file.loadConfigModel();
-    };
-    ConfigFile.prototype.setConfig = function (obj) {
+    }
+    setConfig(obj) {
         return this.file.setConfigModel(obj);
-    };
-    ConfigFile.prototype.bindState = function (callback) {
-        var _this = this;
-        this.file.specificOrganData.state.bind(function () {
-            callback(_this.file.specificOrganData.state.get());
+    }
+    bindState(callback) {
+        this.file.specificOrganData.state.bind(() => {
+            callback(this.file.specificOrganData.state.get());
         });
-    };
-    ConfigFile.prototype.setState = function (state) {
+    }
+    setState(state) {
         this.file.specificOrganData.state.set(state);
-    };
-    ConfigFile.prototype.pushLog = function (message) {
+    }
+    pushLog(message) {
         this.file.genericOrganData.logList.push({
             timeStamp: Date.now(),
             message: message,
         });
-    };
-    ConfigFile.prototype.pushLastAction = function (message) {
+    }
+    pushLastAction(message) {
         this.file.specificOrganData.lastAction.date.set(Date.now());
         this.file.specificOrganData.lastAction.message.set(message);
-    };
-    ConfigFile.prototype._sendConfigData = function () {
+    }
+    _sendConfigData() {
         var _a;
         // Send the current configuration data to the parent process if available.
         if (typeof process !== "undefined" && typeof process.send === "function") {
-            var data = { type: "process:config_data_change", data: ((_a = this.file) === null || _a === void 0 ? void 0 : _a.get()) || {} };
+            const data = { type: "process:config_data_change", data: ((_a = this.file) === null || _a === void 0 ? void 0 : _a.get()) || {} };
             process.send(data);
             this._sendHubData();
         }
-    };
-    ConfigFile.prototype._listenHubDataGetter = function () {
-        var _this = this;
-        process.on("message", function (message) {
+    }
+    _listenHubDataGetter() {
+        process.on("message", (message) => {
             if ((message === null || message === void 0 ? void 0 : message.type) === "process:get_hub_data")
-                _this._sendHubData();
+                this._sendHubData();
         });
-    };
-    ConfigFile.prototype._sendHubData = function () {
-        var hubData = process.env.spinalHubData ? JSON.parse(process.env.spinalHubData) : null;
+    }
+    _sendHubData() {
+        const hubData = process.env.spinalHubData ? JSON.parse(process.env.spinalHubData) : null;
         if (typeof process.send === "function") {
             process.send({ type: "process:hub_data_response", data: hubData });
         }
-    };
-    ConfigFile.prototype.setHubData = function (connect, file) {
+    }
+    setHubData(connect, file) {
         var _a;
-        var hubData = {
+        const hubData = {
             port: connect._port,
             url: this._formatIp(connect._url),
             protocol: this._formatProtocol(connect._protocol),
@@ -179,25 +131,24 @@ var ConfigFile = /** @class */ (function () {
             file.specificOrganData.hubData.set(hubData);
         }
         file.specificOrganData.add_attr("hubData", hubData);
-    };
-    ConfigFile.prototype._formatIp = function (url) {
+    }
+    _formatIp(url) {
         if (this._isLocalhost(url)) {
             url = this._getMachineIp();
-            console.log("Localhost URL detected. Replacing with machine IP: ".concat(url));
+            console.log(`Localhost URL detected. Replacing with machine IP: ${url}`);
         }
         return url;
-    };
-    ConfigFile.prototype._isLocalhost = function (url) {
+    }
+    _isLocalhost(url) {
         return url.includes("localhost") || url.includes("127.0.0.1");
-    };
-    ConfigFile.prototype._getMachineIp = function () {
-        var os = require("os");
-        var networkInterfaces = os.networkInterfaces();
-        for (var interfaceName in networkInterfaces) {
-            var interfaces = networkInterfaces[interfaceName];
+    }
+    _getMachineIp() {
+        const os = require("os");
+        const networkInterfaces = os.networkInterfaces();
+        for (const interfaceName in networkInterfaces) {
+            const interfaces = networkInterfaces[interfaceName];
             if (interfaces) {
-                for (var _i = 0, interfaces_1 = interfaces; _i < interfaces_1.length; _i++) {
-                    var iface = interfaces_1[_i];
+                for (const iface of interfaces) {
                     if (iface.family === "IPv4" && !iface.internal) {
                         return iface.address;
                     }
@@ -205,15 +156,14 @@ var ConfigFile = /** @class */ (function () {
             }
         }
         return "127.0.0.1";
-    };
-    ConfigFile.prototype._formatProtocol = function (protocol) {
+    }
+    _formatProtocol(protocol) {
         if (protocol && protocol.endsWith(":")) {
             protocol = protocol.slice(0, -1);
         }
         return protocol;
-    };
-    return ConfigFile;
-}());
+    }
+}
 exports.ConfigFile = ConfigFile;
 exports.configFile = ConfigFile.getInstance();
 exports.default = exports.configFile;

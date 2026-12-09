@@ -39,6 +39,6 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./classes/ConfigFile"), exports);
 __exportStar(require("./models/ConfigFileModel"), exports);
-var ConfigFile_1 = require("./classes/ConfigFile");
+const ConfigFile_1 = require("./classes/ConfigFile");
 exports.default = ConfigFile_1.configFile;
 //# sourceMappingURL=index.js.map

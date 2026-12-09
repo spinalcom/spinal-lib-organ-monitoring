@@ -34,7 +34,6 @@ import {
 import generator from 'generate-password';
 import getMAC, { isMAC } from 'getmac';
 import os from 'os';
-var ip = require('ip');
 
 
 

@@ -22,37 +22,20 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __extends = (this && this.__extends) || (function () {
-    var extendStatics = function (d, b) {
-        extendStatics = Object.setPrototypeOf ||
-            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
-            function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
-        return extendStatics(d, b);
-    };
-    return function (d, b) {
-        if (typeof b !== "function" && b !== null)
-            throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-        extendStatics(d, b);
-        function __() { this.constructor = d; }
-        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-    };
-})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ConfigFileModel = void 0;
-var spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-var generate_password_1 = __importDefault(require("generate-password"));
-var getmac_1 = __importDefault(require("getmac"));
-var ip = require('ip');
-var ConfigFileModel = /** @class */ (function (_super) {
-    __extends(ConfigFileModel, _super);
-    function ConfigFileModel(name, type, serverName, port) {
-        var _this = _super.call(this) || this;
+const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
+const generate_password_1 = __importDefault(require("generate-password"));
+const getmac_1 = __importDefault(require("getmac"));
+class ConfigFileModel extends spinal_core_connectorjs_1.Model {
+    constructor(name, type, serverName, port) {
+        super();
         if (spinal_core_connectorjs_1.FileSystem._sig_server === false)
-            return _this;
-        _this.add_attr({
+            return;
+        this.add_attr({
             genericOrganData: {
                 id: generate_password_1.default.generate({ length: 20, numbers: true }),
                 name: name,
@@ -73,36 +56,34 @@ var ConfigFileModel = /** @class */ (function (_super) {
                 },
             },
         });
-        _this.updateRamUsage();
-        return _this;
+        this.updateRamUsage();
     }
-    ConfigFileModel.prototype.addToConfigFileModel = function () {
+    addToConfigFileModel() {
         var fileLst = new spinal_core_connectorjs_1.Lst();
         this.data.add_attr(fileLst);
         return fileLst;
-    };
-    ConfigFileModel.prototype.updateIPandMacAdress = function () {
+    }
+    updateIPandMacAdress() {
         console.log((0, getmac_1.default)());
-    };
-    ConfigFileModel.prototype.updateRamUsage = function () {
+    }
+    updateRamUsage() {
         var _a, _b;
-        var used = process.memoryUsage();
-        var value = "".concat(Math.round((used.rss / 1024 / 1024) * 100) / 100, " MB");
+        const used = process.memoryUsage();
+        const value = `${Math.round((used.rss / 1024 / 1024) * 100) / 100} MB`;
         (_b = (_a = this.genericOrganData) === null || _a === void 0 ? void 0 : _a.ramRssUsed) === null || _b === void 0 ? void 0 : _b.set(value);
-    };
-    ConfigFileModel.prototype.loadConfigModel = function () {
+    }
+    loadConfigModel() {
         if (typeof this.specificOrganConfig === 'undefined') {
             return undefined;
         }
         else {
             return this.specificOrganConfig.load();
         }
-    };
-    ConfigFileModel.prototype.setConfigModel = function (model) {
+    }
+    setConfigModel(model) {
         this.add_attr('specificOrganConfig', new spinal_core_connectorjs_1.Ptr(model));
-    };
-    return ConfigFileModel;
-}(spinal_core_connectorjs_1.Model));
+    }
+}
 exports.ConfigFileModel = ConfigFileModel;
 spinal_core_connectorjs_1.spinalCore.register_models(ConfigFileModel, 'ConfigFileModel');
 //# sourceMappingURL=ConfigFileModel.js.map
