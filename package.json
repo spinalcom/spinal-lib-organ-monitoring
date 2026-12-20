@@ -31,6 +31,6 @@
 		"spinal-core-connectorjs": "spinal-core-connectorjs"
 	},
 	"engines": {
-		"node": ">=24"
+		"node": ">=20.19"
 	}
 }
